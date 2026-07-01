@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>📦 HONOR X8D - Monitor de Devoluciones</title>
+<style>
+:root{--primary:#1F4E78;--success:#27AE60;--warning:#F39C12;--danger:#E74C3C;--light:#f8f9fa;--dark:#2C3E50;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+body{background:#f5f6fa;color:var(--dark);padding-bottom:80px;}
+
+.header{background:linear-gradient(135deg,#1F4E78,#2980B9);color:#fff;padding:15px 20px;text-align:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,.15);}
+.header h1{font-size:1.1rem;margin-bottom:4px;font-weight:700;}
+.header p{font-size:.75rem;opacity:.9;}
+.header .badge{display:inline-block;background:rgba(255,255,255,.2);padding:3px 10px;border-radius:15px;font-size:.65rem;margin-top:6px;}
+
+.kpi-container{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;}
+.kpi-card{background:#fff;border-radius:10px;padding:12px 8px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.08);border-top:3px solid var(--primary);}
+.kpi-card.success{border-top-color:var(--success);}
+.kpi-card.warning{border-top-color:var(--warning);}
+.kpi-card.danger{border-top-color:var(--danger);}
+.kpi-value{font-size:1.4rem;font-weight:800;color:var(--primary);line-height:1;}
+.kpi-card.success .kpi-value{color:var(--success);}
+.kpi-card.warning .kpi-value{color:var(--warning);}
+.kpi-card.danger .kpi-value{color:var(--danger);}
+.kpi-label{font-size:.6rem;color:#7f8c8d;text-transform:uppercase;margin-top:4px;font-weight:600;}
+
+.progress-section{background:#fff;margin:0 12px 12px;padding:12px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.progress-header span:first-child{font-weight:700;font-size:.85rem;}
+.progress-header span:last-child{font-weight:800;color:var(--primary);font-size:.9rem;}
+.progress-bar{height:18px;background:#ecf0f1;border-radius:9px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--success),#2ECC71);border-radius:9px;transition:width .5s ease;}
+.progress-text{font-size:.7rem;color:#7f8c8d;margin-top:6px;text-align:center;}
+
+.filters{display:flex;gap:6px;padding:0 12px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.filters::-webkit-scrollbar{display:none;}
+.filter-btn{flex-shrink:0;padding:8px 14px;border:2px solid var(--primary);background:#fff;color:var(--primary);border-radius:20px;font-size:.75rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.filter-btn:hover,.filter-btn.active{background:var(--primary);color:#fff;}
+
+.table-container{margin:0 12px 12px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.table-header{display:grid;grid-template-columns:40px 1fr 70px 70px 70px;gap:4px;background:var(--primary);color:#fff;padding:10px 8px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.3px;align-items:center;}
+.table-row{display:grid;grid-template-columns:40px 1fr 70px 70px 70px;gap:4px;padding:10px 8px;border-bottom:1px solid #ecf0f1;align-items:center;font-size:.8rem;}
+.table-row:active{background:#f8f9fa;}
+.table-row.pendiente{border-left:3px solid var(--danger);}
+.table-row.parcial{border-left:3px solid var(--warning);}
+.table-row.enviado{border-left:3px solid var(--success);}
+.table-row .num{font-weight:700;color:var(--primary);font-size:.9rem;}
+.table-row .tienda-name{font-weight:600;font-size:.8rem;line-height:1.2;}
+.table-row .tienda-code{font-size:.65rem;color:#7f8c8d;}
+.table-row .cantidad{font-weight:700;text-align:center;}
+.table-row .estado-badge{padding:3px 8px;border-radius:10px;font-size:.6rem;font-weight:700;text-align:center;}
+.estado-pendiente{background:#FDEDEC;color:var(--danger);}
+.estado-parcial{background:#FEF5E7;color:var(--warning);}
+.estado-enviado{background:#E8F8F5;color:var(--success);}
+
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:1000;justify-content:center;align-items:flex-end;}
+.modal-overlay.active{display:flex;}
+.modal{background:#fff;border-radius:20px 20px 0 0;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 -5px 30px rgba(0,0,0,.3);animation:slideUp .3s ease;}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal-header{background:linear-gradient(135deg,var(--primary),#2980B9);color:#fff;padding:18px 20px;}
+.modal-header h2{font-size:1.1rem;}
+.modal-header p{font-size:.75rem;opacity:.9;margin-top:2px;}
+.modal-body{padding:20px;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:.7rem;font-weight:700;color:#7f8c8d;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;}
+.form-group input,.form-group select,.form-group textarea{
+  width:100%;padding:12px;border:2px solid #ecf0f1;border-radius:10px;font-size:1rem;
+  transition:border-color .2s;-webkit-appearance:none;appearance:none;
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary);outline:none;}
+.form-group input[type="file"]{padding:8px;}
+.btn-submit{width:100%;padding:16px;background:var(--success);color:#fff;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;margin-top:10px;}
+.btn-submit:active{transform:scale(.98);}
+.btn-close{position:absolute;top:15px;right:15px;background:rgba(255,255,255,.2);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:1.2rem;cursor:pointer;}
+
+.fab{position:fixed;bottom:20px;right:20px;width:60px;height:60px;background:var(--success);color:#fff;border:none;border-radius:50%;font-size:1.8rem;box-shadow:0 4px 15px rgba(39,174,96,.4);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:100;transition:transform .2s;}
+.fab:active{transform:scale(.9);}
+
+.loading{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(255,255,255,.9);z-index:2000;justify-content:center;align-items:center;flex-direction:column;}
+.loading.active{display:flex;}
+.spinner{width:50px;height:50px;border:4px solid #ecf0f1;border-top-color:var(--primary);border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading p{margin-top:15px;color:#7f8c8d;font-size:.9rem;}
+
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--dark);color:#fff;padding:12px 24px;border-radius:25px;font-size:.85rem;opacity:0;transition:all .3s;z-index:3000;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+.sync-status{position:fixed;top:0;left:0;right:0;padding:6px;text-align:center;font-size:.7rem;font-weight:700;z-index:99;transition:all .3s;}
+.sync-status.online{background:var(--success);color:#fff;}
+.sync-status.offline{background:var(--warning);color:#fff;}
+.sync-status.error{background:var(--danger);color:#fff;}
+
+@media(min-width:600px){
+  .modal{max-width:500px;border-radius:20px;margin-bottom:20px;}
+  .kpi-container{grid-template-columns:repeat(5,1fr);}
+}
+</style>
+</head>
+<body>
+
+<div class="sync-status online" id="syncStatus">🟢 Conectado - Listo para registrar</div>
+
+<div class="header">
+  <h1>📦 HONOR X8D - Monitor</h1>
+  <p>Seguimiento de devoluciones al CENDIS</p>
+  <span class="badge">🔄 <span id="lastUpdate">Cargando...</span></span>
+</div>
+
+<div class="kpi-container">
+  <div class="kpi-card danger">
+    <div class="kpi-value" id="kpiPendiente">-</div>
+    <div class="kpi-label">Pendientes</div>
+  </div>
+  <div class="kpi-card warning">
+    <div class="kpi-value" id="kpiParcial">-</div>
+    <div class="kpi-label">Parciales</div>
+  </div>
+  <div class="kpi-card success">
+    <div class="kpi-value" id="kpiEnviado">-</div>
+    <div class="kpi-label">Enviados</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-value" id="kpiRecogido">-</div>
+    <div class="kpi-label">Und. Recogidas</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-value" id="kpiTotal">-</div>
+    <div class="kpi-label">Total a Recoger</div>
+  </div>
+</div>
+
+<div class="progress-section">
+  <div class="progress-header">
+    <span>📊 Avance General</span>
+    <span id="progressText">0%</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressBar" style="width:0%"></div>
+  </div>
+  <div class="progress-text" id="progressDetail">Cargando datos...</div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="filterStatus('todos')">🌐 Todos</button>
+  <button class="filter-btn" onclick="filterStatus('pendiente')">🔴 Pendientes</button>
+  <button class="filter-btn" onclick="filterStatus('parcial')">🟡 Parciales</button>
+  <button class="filter-btn" onclick="filterStatus('enviado')">🟢 Enviados</button>
+</div>
+
+<div class="table-container">
+  <div class="table-header">
+    <div>#</div>
+    <div>Tienda</div>
+    <div style="text-align:center">A Recoger</div>
+    <div style="text-align:center">Enviado</div>
+    <div style="text-align:center">Estado</div>
+  </div>
+  <div id="tableBody">
+    <div style="padding:20px;text-align:center;color:#7f8c8d;">Cargando tiendas...</div>
+  </div>
+</div>
+
+<button class="fab" onclick="openModal()">➕</button>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header" style="position:relative;">
+      <button class="btn-close" onclick="closeModal()">✕</button>
+      <h2>📝 Registrar Envío</h2>
+      <p>Complete los datos del envío al CENDIS</p>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Tienda *</label>
+        <select id="formTienda">
+          <option value="">Seleccionar tienda...</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Cantidad Enviada *</label>
+        <input type="number" id="formCantidad" min="1" placeholder="Ej: 10">
+      </div>
+      <div class="form-group">
+        <label>Responsable *</label>
+        <input type="text" id="formResponsable" placeholder="Nombre de quien envía">
+      </div>
+      <div class="form-group">
+        <label>Fecha de Envío *</label>
+        <input type="date" id="formFecha">
+      </div>
+      <div class="form-group">
+        <label>N° de Guía / Tracking</label>
+        <input type="text" id="formGuia" placeholder="Número de guía">
+      </div>
+      <div class="form-group">
+        <label>Foto del Paquete</label>
+        <input type="file" id="formFoto" accept="image/*" capture="environment">
+        <small style="color:#7f8c8d;font-size:.7rem;display:block;margin-top:4px;">📸 Tome foto de la caja lista para enviar</small>
+      </div>
+      <div class="form-group">
+        <label>Observaciones</label>
+        <textarea id="formObservaciones" rows="2" placeholder="Comentarios adicionales..."></textarea>
+      </div>
+      <button class="btn-submit" onclick="submitForm()">✅ CONFIRMAR ENVÍO</button>
+    </div>
+  </div>
+</div>
+
+<div class="loading" id="loading">
+  <div class="spinner"></div>
+  <p>Guardando envío...</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================
+// CONFIGURACIÓN - TU URL DE GOOGLE APPS SCRIPT
+// ============================================
+const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbz6gQuZE3jzjloD_I6shQmBAVjDjQl56kqt8GyZb3nxgMGxkAsMOPLfMHkNdjjYEv4g/exec';
+
+// Datos locales (fallback si no hay conexión)
+let tiendas = [];
+let currentFilter = 'todos';
+let isOnline = navigator.onLine;
+
+// ============================================
+// INICIALIZACIÓN
+// ============================================
+document.addEventListener('DOMContentLoaded', function(){
+  document.getElementById('formFecha').value = new Date().toISOString().split('T')[0];
+  loadData();
+
+  window.addEventListener('online', () => { isOnline = true; updateSyncStatus('online'); });
+  window.addEventListener('offline', () => { isOnline = false; updateSyncStatus('offline'); });
+});
+
+function updateSyncStatus(status){
+  const el = document.getElementById('syncStatus');
+  if(status === 'online'){
+    el.className = 'sync-status online';
+    el.textContent = '🟢 Conectado - Listo para registrar';
+  } else if(status === 'offline'){
+    el.className = 'sync-status offline';
+    el.textContent = '🟡 Sin conexión - Los datos se guardarán localmente';
+  } else if(status === 'error'){
+    el.className = 'sync-status error';
+    el.textContent = '🔴 Error de conexión - Intentando reconectar...';
+  }
+}
+
+// ============================================
+// CARGAR DATOS
+// ============================================
+async function loadData(){
+  showLoading(true, 'Cargando tiendas...');
+
+  try{
+    const response = await fetch(GOOGLE_SHEETS_URL + '?action=getTiendas', {
+      method: 'GET',
+      mode: 'cors'
+    });
+
+    if(response.ok){
+      const data = await response.json();
+      tiendas = data.tiendas || [];
+      updateSyncStatus('online');
+    } else {
+      throw new Error('Error en respuesta');
+    }
+  } catch(e){
+    console.log('Error cargando desde Sheets, usando datos locales:', e);
+    updateSyncStatus('error');
+
+    const saved = localStorage.getItem('honor_tiendas');
+    if(saved){
+      tiendas = JSON.parse(saved);
+    } else {
+      // Datos de ejemplo si no hay nada
+      tiendas = [
+        {codigo:'COD', nombre:'COD - COSMOS SHOP', region:'OCCIDENTE', cantidad:14, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+        {codigo:'CHI', nombre:'CHI - CHIVACOA', region:'OCCIDENTE', cantidad:13, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+        {codigo:'BJM', nombre:'BJM - BEJUMA', region:'CENTRO', cantidad:12, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+        {codigo:'LLN', nombre:'LLN - LLANERO', region:'OCCIDENTE', cantidad:12, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+        {codigo:'SBB', nombre:'SBB - SANTA BARBARA', region:'LLANOS', cantidad:11, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''}
+      ];
+    }
+  }
+
+  showLoading(false);
+  renderTable();
+  updateKPIs();
+}
+
+// ============================================
+// RENDERIZAR TABLA
+// ============================================
+function renderTable(){
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+
+  let filtered = tiendas;
+  if(currentFilter !== 'todos'){
+    filtered = tiendas.filter(t => t.estado === currentFilter);
+  }
+
+  if(filtered.length === 0){
+    tbody.innerHTML = '<div style="padding:30px;text-align:center;color:#7f8c8d;">No hay tiendas en esta categoría</div>';
+    return;
+  }
+
+  filtered.forEach((t,i) => {
+    const row = document.createElement('div');
+    row.className = `table-row ${t.estado}`;
+    row.innerHTML = `
+      <div class="num">${i+1}</div>
+      <div>
+        <div class="tienda-name">${t.nombre}</div>
+        <div class="tienda-code">${t.codigo} | ${t.region}</div>
+      </div>
+      <div class="cantidad">${t.cantidad}</div>
+      <div class="cantidad" style="color:${t.enviado>0?'var(--success)':'#7f8c8d'}">${t.enviado}</div>
+      <div><span class="estado-badge estado-${t.estado}">${t.estado.toUpperCase()}</span></div>
+    `;
+    row.onclick = () => { if(t.estado !== 'enviado') openModal(t.codigo); };
+    tbody.appendChild(row);
+  });
+}
+
+// ============================================
+// KPIs Y PROGRESO
+// ============================================
+function updateKPIs(){
+  const pendientes = tiendas.filter(t => t.estado === 'pendiente').length;
+  const parciales = tiendas.filter(t => t.estado === 'parcial').length;
+  const enviados = tiendas.filter(t => t.estado === 'enviado').length;
+  const totalRecogido = tiendas.reduce((s,t) => s + (parseInt(t.enviado)||0), 0);
+  const total = tiendas.reduce((s,t) => s + t.cantidad, 0);
+
+  document.getElementById('kpiPendiente').textContent = pendientes;
+  document.getElementById('kpiParcial').textContent = parciales;
+  document.getElementById('kpiEnviado').textContent = enviados;
+  document.getElementById('kpiRecogido').textContent = totalRecogido;
+  document.getElementById('kpiTotal').textContent = total;
+
+  const pct = total > 0 ? Math.round((totalRecogido / total) * 100) : 0;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = pct + '%';
+  document.getElementById('progressDetail').textContent = 
+    `${enviados} tiendas enviadas | ${totalRecogido} de ${total} unidades recogidas`;
+
+  document.getElementById('lastUpdate').textContent = new Date().toLocaleString('es-VE', {
+    hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit'
+  });
+}
+
+// ============================================
+// FILTROS
+// ============================================
+function filterStatus(status){
+  currentFilter = status;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderTable();
+}
+
+// ============================================
+// MODAL
+// ============================================
+function openModal(codigoPreseleccionado = ''){
+  const select = document.getElementById('formTienda');
+  select.innerHTML = '<option value="">Seleccionar tienda...</option>';
+
+  tiendas.filter(t => t.estado !== 'enviado').forEach(t => {
+    const selected = t.codigo === codigoPreseleccionado ? 'selected' : '';
+    select.innerHTML += `<option value="${t.codigo}" ${selected}>${t.codigo} - ${t.nombre} (${t.cantidad} und)</option>`;
+  });
+
+  document.getElementById('formFecha').value = new Date().toISOString().split('T')[0];
+  document.getElementById('modal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(){
+  document.getElementById('modal').classList.remove('active');
+  document.body.style.overflow = '';
+  document.getElementById('formTienda').value = '';
+  document.getElementById('formCantidad').value = '';
+  document.getElementById('formResponsable').value = '';
+  document.getElementById('formGuia').value = '';
+  document.getElementById('formFoto').value = '';
+  document.getElementById('formObservaciones').value = '';
+}
+
+// ============================================
+// ENVIAR FORMULARIO
+// ============================================
+async function submitForm(){
+  const codigo = document.getElementById('formTienda').value;
+  const cantidad = parseInt(document.getElementById('formCantidad').value);
+  const responsable = document.getElementById('formResponsable').value.trim();
+  const fecha = document.getElementById('formFecha').value;
+  const guia = document.getElementById('formGuia').value.trim();
+  const observaciones = document.getElementById('formObservaciones').value.trim();
+  const fotoInput = document.getElementById('formFoto');
+
+  if(!codigo){ showToast('⚠️ Seleccione una tienda'); return; }
+  if(!cantidad || cantidad < 1){ showToast('⚠️ Ingrese cantidad válida'); return; }
+  if(!responsable){ showToast('⚠️ Ingrese el responsable'); return; }
+  if(!fecha){ showToast('⚠️ Seleccione fecha'); return; }
+
+  const tienda = tiendas.find(t => t.codigo === codigo);
+  if(!tienda){ showToast('⚠️ Tienda no encontrada'); return; }
+
+  if(cantidad > tienda.cantidad){ showToast('⚠️ La cantidad no puede ser mayor a lo que se debe recoger'); return; }
+
+  showLoading(true, 'Guardando envío...');
+
+  let fotoBase64 = '';
+  if(fotoInput.files && fotoInput.files[0]){
+    try{
+      fotoBase64 = await fileToBase64(fotoInput.files[0]);
+    } catch(e){ console.log('Error con foto:', e); }
+  }
+
+  tienda.enviado = cantidad;
+  tienda.responsable = responsable;
+  tienda.fecha = fecha;
+  tienda.guia = guia;
+  tienda.foto = fotoBase64 ? 'FOTO_ADJUNTA' : '';
+  tienda.observaciones = observaciones;
+
+  if(cantidad >= tienda.cantidad){
+    tienda.estado = 'enviado';
+  } else {
+    tienda.estado = 'parcial';
+  }
+
+  localStorage.setItem('honor_tiendas', JSON.stringify(tiendas));
+
+  if(isOnline){
+    try{
+      await sendToGoogleSheets({
+        action: 'registrarEnvio',
+        codigo: codigo,
+        cantidad: cantidad,
+        responsable: responsable,
+        fecha: fecha,
+        guia: guia,
+        foto: fotoBase64,
+        observaciones: observaciones,
+        estado: tienda.estado
+      });
+      updateSyncStatus('online');
+    } catch(e){
+      console.log('Error enviando a Sheets:', e);
+      updateSyncStatus('error');
+      markForSync(codigo);
+    }
+  } else {
+    markForSync(codigo);
+    updateSyncStatus('offline');
+  }
+
+  showLoading(false);
+  closeModal();
+  renderTable();
+  updateKPIs();
+  showToast('✅ Envío registrado correctamente!');
+}
+
+function markForSync(codigo){
+  let pending = JSON.parse(localStorage.getItem('pending_sync') || '[]');
+  if(!pending.includes(codigo)) pending.push(codigo);
+  localStorage.setItem('pending_sync', JSON.stringify(pending));
+}
+
+async function sendToGoogleSheets(data){
+  const response = await fetch(GOOGLE_SHEETS_URL, {
+    method: 'POST',
+    mode: 'cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+
+  if(!response.ok) throw new Error('Error en envío');
+  return await response.json();
+}
+
+function fileToBase64(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function showLoading(show, text = 'Cargando...'){
+  const el = document.getElementById('loading');
+  el.querySelector('p').textContent = text;
+  if(show) el.classList.add('active');
+  else el.classList.remove('active');
+}
+
+function showToast(message){
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+document.getElementById('modal').addEventListener('click', function(e){
+  if(e.target === this) closeModal();
+});
+</script>
+
+</body>
+</html>
