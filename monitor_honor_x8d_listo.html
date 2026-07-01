@@ -220,8 +220,188 @@ body{background:#f5f6fa;color:var(--dark);padding-bottom:80px;}
 // ============================================
 const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbz6gQuZE3jzjloD_I6shQmBAVjDjQl56kqt8GyZb3nxgMGxkAsMOPLfMHkNdjjYEv4g/exec';
 
-// Datos locales (fallback si no hay conexión)
-let tiendas = [];
+// Datos de tiendas (178 tiendas reales)
+let tiendas = [
+{codigo:'COD', nombre:'COD - COSMOS SHOP', region:'', cantidad:14, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CHI', nombre:'CHI - CHIVACOA', region:'', cantidad:13, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'BJM', nombre:'BJM - BEJUMA', region:'', cantidad:12, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'LLN', nombre:'LLN - LLANERO', region:'', cantidad:12, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'SBB', nombre:'SBB - SANTA BARBARA', region:'', cantidad:11, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'COE', nombre:'COE - SAN CARLOS', region:'', cantidad:11, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'ODA', nombre:'ODA - CIUDAD OJEDA', region:'', cantidad:11, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'TRN', nombre:'TRN - TUREN', region:'', cantidad:10, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'OPO', nombre:'OPO - OSPINO', region:'', cantidad:10, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CBR', nombre:'CBR - CABUDARE', region:'', cantidad:10, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'NGA', nombre:'NGA - NIRGUA', region:'', cantidad:10, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'ECJ', nombre:'ECJ - EL CUJI', region:'', cantidad:10, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'MTP', nombre:'MTP - METROPOLIS', region:'', cantidad:10, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'YTG', nombre:'YTG - YARITAGUA', region:'', cantidad:10, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CBM', nombre:'CBM - CABIMAS', region:'', cantidad:10, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'TCO', nombre:'TCO - TOCUYO', region:'', cantidad:10, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'SNR', nombre:'SNR - SANARE', region:'', cantidad:9, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'DCA', nombre:'DCA - DUACA', region:'', cantidad:9, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'SRO', nombre:'SRO - SAN RAFAEL DE ONOTO', region:'', cantidad:9, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'BZC', nombre:'BZC - BAZAR 4', region:'', cantidad:9, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CBQ', nombre:'CBQ - CHABASQUEN', region:'', cantidad:9, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CRR', nombre:'CRR - CARORA', region:'', cantidad:9, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'SAM - LAR', nombre:'SAM - LAR - SAMBIL LARA', region:'', cantidad:9, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'QBR', nombre:'QBR - QUIBOR', region:'', cantidad:9, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'PDB', nombre:'PDB - PEDRAZA', region:'', cantidad:8, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'PTC', nombre:'PTC - PUERTO CABELLO', region:'', cantidad:8, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'TMO', nombre:'TMO - TURMERO', region:'', cantidad:8, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'STR', nombre:'STR - SANTA RITA ARAGUA', region:'', cantidad:8, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'HGT', nombre:'HGT - HIGUEROTE', region:'', cantidad:8, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CCA', nombre:'CCA - CENTRO COMERCIAL AVIADORES', region:'', cantidad:8, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'PLN', nombre:'PLN - PALO NEGRO', region:'', cantidad:8, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'SNT', nombre:'SNT - SABANETA', region:'', cantidad:8, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'MEC', nombre:'MEC - MARACAY ESTACION CENTRAL', region:'', cantidad:8, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'BCC', nombre:'BCC - BISCUCUY', region:'', cantidad:8, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'COR', nombre:'COR - CORO', region:'', cantidad:8, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CCB', nombre:'CCB - CALLE CAMEJO BARINAS', region:'', cantidad:8, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'MCY', nombre:'MCY - MARACAY', region:'', cantidad:8, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'VTA', nombre:'VTA - LA VICTORIA', region:'', cantidad:8, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'SCP', nombre:'SCP - SOCOPO', region:'', cantidad:8, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'TCY', nombre:'TCY - TOCUYITO', region:'', cantidad:7, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'FMD', nombre:'FMD - FREEMARKET 2', region:'', cantidad:7, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'FAM', nombre:'FAM - FLOR AMARILLO', region:'', cantidad:6, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CLT ', nombre:'CLT - COLONIA TOVAR', region:'', cantidad:6, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'TQO', nombre:'TQO - TINAQUILLO', region:'', cantidad:6, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CRN', nombre:'CRN - CLARINES', region:'', cantidad:6, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'PSA', nombre:'PSA - ACARIGUA', region:'', cantidad:6, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'ZAR', nombre:'ZAR - ZARAZA', region:'', cantidad:6, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CDO', nombre:'CDO - CEDENO', region:'', cantidad:6, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'GCA', nombre:'GCA - GUACARA', region:'', cantidad:6, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'GNO', nombre:'GNO - GUANARITO', region:'', cantidad:6, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'GNR', nombre:'GNR - GUANARE', region:'', cantidad:6, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'BNS', nombre:'BNS - BARINAS SHOP', region:'', cantidad:6, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'BZD', nombre:'BZD - BAZAR 2', region:'', cantidad:6, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'MCQ', nombre:'MCQ - MACHIQUES', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'UNR', nombre:'UNR - UNARE', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'MNT', nombre:'MNT - MONAY TRUJILLO', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'THA', nombre:'THA - TACHIRA', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'UPT', nombre:'UPT - UPATA', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'VIG', nombre:'VIG - VIGIA', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'SFX', nombre:'SFX - SAN FELIX', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'RCO', nombre:'RCO - RIO CHICO', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'TJL', nombre:'TJL - TRUJILLO', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'EJD', nombre:'EJD - EJIDO', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'MJN', nombre:'MJN - MOJAN', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'GPT', nombre:'GPT - GUASIPATI', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'BVC', nombre:'BVC - BAZAR VALENCIA CANGURO', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'BCO', nombre:'BCO - BOCONO', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'LPG', nombre:'LPG - LA PARAGUA', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'FRM', nombre:'FRM - FREEMARKET', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CTO', nombre:'CTO - CEMENTERIO', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CMO', nombre:'CMO - COMERCIO', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'BZU', nombre:'BZU - BAZAR 1', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'BCD', nombre:'BCD - BARINAS CC DORADO', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'TCD', nombre:'TCD - TUCUPIDO', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'ACB', nombre:'ACB - AV LIBERTADOR CIUDAD BOLIVAR', region:'', cantidad:5, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CLL', nombre:'CLL - CALLAO', region:'', cantidad:4, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'BZT', nombre:'BZT - BAZAR 3', region:'', cantidad:4, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CCO', nombre:'CCO - CAICARA DEL ORINOCO', region:'', cantidad:4, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CSZ', nombre:'CSZ - CAJA SECA ZULIA', region:'', cantidad:4, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'SMT', nombre:'SMT - SABANA MENDOZA', region:'', cantidad:4, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'TRU', nombre:'TRU - VALERA SHOP', region:'', cantidad:4, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'TGO', nombre:'TGO - EL TIGRITO', region:'', cantidad:4, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'TMR', nombre:'TMR - TUMEREMO', region:'', cantidad:4, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'LMU', nombre:'LMU - LA MARRON 1', region:'', cantidad:4, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'YAR', nombre:'YAR - SAN FELIPE', region:'', cantidad:4, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'SMZ', nombre:'SMZ - SIERRA MAESTRA', region:'', cantidad:4, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'MRN', nombre:'MRN - MORON', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'MPC', nombre:'MPC - MARKET PLACE CANGURO', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'GNT', nombre:'GNT - GUANTA', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CCM', nombre:'CCM - CENTRO COMERCIAL METROCENTER', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CRT', nombre:'CRT - CARIPITO', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CRP', nombre:'CRP - CARIPE', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CTS', nombre:'CTS - CIUDAD TAMANACO SEGUNDO', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'MTC', nombre:'MTC - MANTECAL', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'ACG', nombre:'ACG - ACHAGUAS', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'LCH', nombre:'LCH - LECHERIA', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'OCT', nombre:'OCT - OCUMARE DEL TUY', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'GRA', nombre:'GRA - GUARENAS', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CUG', nombre:'CUG - CAUCAGUA', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'MUN', nombre:'MUN - MATURIN SHOP', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'ORK', nombre:'ORK - ORINOKIA', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'PTT', nombre:'PTT - PETARE 3', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'PTU', nombre:'PTU - PETARE 1', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'QTC', nombre:'QTC - QUINTA CRESPO', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'SAM - CHA', nombre:'SAM - CHA - SAMBIL CHACAO', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'VLL', nombre:'VLL - EL VALLE', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'STT', nombre:'STT - SANTA TERESA DEL TUY', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'TCC', nombre:'TCC - TUCACAS', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'URD', nombre:'URD - URDANETA SHOP', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'URF', nombre:'URF - URDANETA FIX', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'VAR', nombre:'VAR - LA GUAIRA', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'VDC', nombre:'VDC - VILLA DE CURA', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'MKD', nombre:'MKD - MACROCENTRO 2 SHOP', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'FOR - PZV', nombre:'FOR - PZV - FORUM PLAZA VENEZUELA', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'SJM', nombre:'SJM - SAN JUAN DE LOS MORROS', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'MDB', nombre:'MDB - MINAS DE BARUTA', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CAT', nombre:'CAT - CATIA', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'GTN', nombre:'GTN - GATO NEGRO', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'ANT', nombre:'ANT - ANTIMANO', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'APU', nombre:'APU - APURE', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'BAC', nombre:'BAC - BUENOS AIRES CANGURO', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'BCN', nombre:'BCN - BARCELONA', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'BTA', nombre:'BTA - BARUTA', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CCT', nombre:'CCT - CC CIUDAD TAMANACO', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CHA', nombre:'CHA - CHACAO', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CHC', nombre:'CHC - CHICHIRIVICHE', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CJP', nombre:'CJP - CINCO DE JULIO', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'VGA', nombre:'VGA - LA VEGA', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CLP', nombre:'CLP - CATIA LIFE PHONE', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CTD', nombre:'CTD - CITY 2', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CTL', nombre:'CTL - CARTANAL', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CTT', nombre:'CTT - CITY 3', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CTU', nombre:'CTU - CITY 1', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CUA', nombre:'CUA - CUMANA SHOP', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'ELZ', nombre:'ELZ - ELORZA', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'FOR - PRS', nombre:'FOR - PRS - FORUM PARAISO', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'FOR - ISF', nombre:'FOR - ISF - FORUM IPSFA', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'SGO', nombre:'SGO - SABANA GRANDE OUTLET', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'NGT', nombre:'NGT - NAIGUATA', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'STL', nombre:'STL - SANTA LUCIA', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CTM', nombre:'CTM - CATIA LA MAR', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CAG', nombre:'CAG - CAGUA', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CLB', nombre:'CLB - CALABOZO', region:'', cantidad:3, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'GIA', nombre:'GIA - GUIRIA', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'FOR - CHV', nombre:'FOR - CHV - FORUM CHARALLAVE', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'TQT', nombre:'TQT - LOS TEQUES TRES', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'SBO', nombre:'SBO - EL SOMBRERO', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'FOR - GTE', nombre:'FOR - GTE - FORUM GUATIRE', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'ARO - INT', nombre:'ARO - INT - AEROPUERTO INTERNACIONAL', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'LBD', nombre:'LBD - LA BANDERA', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CNA', nombre:'CNA - CUMANACOA', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CPN', nombre:'CPN - CARUPANO', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CMC', nombre:'CMC - CUA', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CHV', nombre:'CHV - CHARALLAVE', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'AVM', nombre:'AVM - AVENIDA MARINO', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'ACO', nombre:'ACO - ANACO', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'SAM - ZUL', nombre:'SAM - ZUL - SAMBIL ZULIA', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'SAM - VLC', nombre:'SAM - VLC - SAMBIL VALENCIA', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CBV', nombre:'CBV - CIUDAD BOLIVAR', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CTA', nombre:'CTA - CANTAURA', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'PPT', nombre:'PPT - PROPATRIA', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'MGZ', nombre:'MGZ - MENE GRANDE ZULIA', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'PML', nombre:'PML - PLAZA MAYOR LECHERIA', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'PFO', nombre:'PFO - PUNTO FIJO', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'TBD', nombre:'TBD - TEMBLADOR', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'TEQ', nombre:'TEQ - LOS TEQUES SHOP', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'SAM - PFO', nombre:'SAM - PFO - SAMBIL PUNTO FIJO', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'VDP', nombre:'VDP - VALLE DE LA PASCUA', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'GTE', nombre:'GTE - GUATIRE', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'ARO - NAC', nombre:'ARO - NAC - AEROPUERTO NACIONAL', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'PRT', nombre:'PRT - PUERTO PIRITU', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'TCP', nombre:'TCP - TUCUPITA', region:'', cantidad:2, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'SEU', nombre:'SEU - SANTA ELENA DE UAIREN', region:'', cantidad:1, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'BRC', nombre:'BRC - BARRANCAS', region:'', cantidad:1, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'MVT - BVT', nombre:'MVT - BVT - MOVISTAR BELLA VISTA', region:'', cantidad:1, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'CENSWM', nombre:'CEN - SWM - CENDIS SHOWROOM', region:'', cantidad:1, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'MVT - LNS', nombre:'MVT - LNS - MOVISTAR LOS LEONES', region:'', cantidad:1, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
+{codigo:'MVT - SCB', nombre:'MVT - SCB - MOVISTAR SAN CRISTOBAL', region:'', cantidad:1, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''}
+];
+
 let currentFilter = 'todos';
 let isOnline = navigator.onLine;
 
@@ -230,7 +410,9 @@ let isOnline = navigator.onLine;
 // ============================================
 document.addEventListener('DOMContentLoaded', function(){
   document.getElementById('formFecha').value = new Date().toISOString().split('T')[0];
-  loadData();
+  renderTable();
+  updateKPIs();
+  loadFromSheets();
 
   window.addEventListener('online', () => { isOnline = true; updateSyncStatus('online'); });
   window.addEventListener('offline', () => { isOnline = false; updateSyncStatus('offline'); });
@@ -251,41 +433,43 @@ function updateSyncStatus(status){
 }
 
 // ============================================
-// CARGAR DATOS
+// CARGAR DATOS DESDE GOOGLE SHEETS
 // ============================================
-async function loadData(){
-  showLoading(true, 'Cargando tiendas...');
+async function loadFromSheets(){
+  showLoading(true, 'Cargando datos desde servidor...');
 
   try{
     const response = await fetch(GOOGLE_SHEETS_URL + '?action=getTiendas', {
       method: 'GET',
-      mode: 'cors'
+      mode: 'cors',
+      headers: { 'Accept': 'application/json' }
     });
 
     if(response.ok){
       const data = await response.json();
-      tiendas = data.tiendas || [];
-      updateSyncStatus('online');
+      if(data.success && data.tiendas && data.tiendas.length > 0){
+        // Actualizar tiendas con datos del servidor
+        data.tiendas.forEach(serverTienda => {
+          const localTienda = tiendas.find(t => t.codigo === serverTienda.codigo);
+          if(localTienda){
+            localTienda.enviado = parseInt(serverTienda.enviado) || 0;
+            localTienda.estado = serverTienda.estado || 'pendiente';
+            localTienda.fecha = serverTienda.fecha || '';
+            localTienda.responsable = serverTienda.responsable || '';
+            localTienda.guia = serverTienda.guia || '';
+            localTienda.observaciones = serverTienda.observaciones || '';
+          }
+        });
+        updateSyncStatus('online');
+        showToast('✅ Datos sincronizados correctamente');
+      }
     } else {
-      throw new Error('Error en respuesta');
+      throw new Error('Error en respuesta del servidor');
     }
   } catch(e){
-    console.log('Error cargando desde Sheets, usando datos locales:', e);
+    console.log('Error cargando desde Sheets:', e);
     updateSyncStatus('error');
-
-    const saved = localStorage.getItem('honor_tiendas');
-    if(saved){
-      tiendas = JSON.parse(saved);
-    } else {
-      // Datos de ejemplo si no hay nada
-      tiendas = [
-        {codigo:'COD', nombre:'COD - COSMOS SHOP', region:'OCCIDENTE', cantidad:14, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
-        {codigo:'CHI', nombre:'CHI - CHIVACOA', region:'OCCIDENTE', cantidad:13, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
-        {codigo:'BJM', nombre:'BJM - BEJUMA', region:'CENTRO', cantidad:12, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
-        {codigo:'LLN', nombre:'LLN - LLANERO', region:'OCCIDENTE', cantidad:12, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''},
-        {codigo:'SBB', nombre:'SBB - SANTA BARBARA', region:'LLANOS', cantidad:11, enviado:0, estado:'pendiente', fecha:'', responsable:'', guia:'', foto:'', observaciones:''}
-      ];
-    }
+    showToast('⚠️ Usando datos locales - Se sincronizará cuando haya conexión');
   }
 
   showLoading(false);
@@ -317,7 +501,7 @@ function renderTable(){
       <div class="num">${i+1}</div>
       <div>
         <div class="tienda-name">${t.nombre}</div>
-        <div class="tienda-code">${t.codigo} | ${t.region}</div>
+        <div class="tienda-code">${t.codigo}</div>
       </div>
       <div class="cantidad">${t.cantidad}</div>
       <div class="cantidad" style="color:${t.enviado>0?'var(--success)':'#7f8c8d'}">${t.enviado}</div>
@@ -424,6 +608,7 @@ async function submitForm(){
     } catch(e){ console.log('Error con foto:', e); }
   }
 
+  // Actualizar datos localmente PRIMERO
   tienda.enviado = cantidad;
   tienda.responsable = responsable;
   tienda.fecha = fecha;
@@ -437,8 +622,11 @@ async function submitForm(){
     tienda.estado = 'parcial';
   }
 
+  // Guardar en localStorage SIEMPRE (funciona offline)
   localStorage.setItem('honor_tiendas', JSON.stringify(tiendas));
 
+  // Intentar enviar a Google Sheets si hay conexión
+  let serverError = false;
   if(isOnline){
     try{
       await sendToGoogleSheets({
@@ -453,21 +641,28 @@ async function submitForm(){
         estado: tienda.estado
       });
       updateSyncStatus('online');
+      showToast('✅ Envío registrado y sincronizado!');
     } catch(e){
       console.log('Error enviando a Sheets:', e);
+      serverError = true;
       updateSyncStatus('error');
       markForSync(codigo);
+      showToast('⚠️ Guardado localmente - Se sincronizará cuando haya conexión');
     }
   } else {
     markForSync(codigo);
     updateSyncStatus('offline');
+    showToast('📱 Sin conexión - Datos guardados en el celular');
   }
 
   showLoading(false);
   closeModal();
   renderTable();
   updateKPIs();
-  showToast('✅ Envío registrado correctamente!');
+
+  if(!serverError && isOnline){
+    showToast('✅ Envío registrado correctamente!');
+  }
 }
 
 function markForSync(codigo){
@@ -476,6 +671,9 @@ function markForSync(codigo){
   localStorage.setItem('pending_sync', JSON.stringify(pending));
 }
 
+// ============================================
+// GOOGLE SHEETS INTEGRATION
+// ============================================
 async function sendToGoogleSheets(data){
   const response = await fetch(GOOGLE_SHEETS_URL, {
     method: 'POST',
@@ -488,6 +686,9 @@ async function sendToGoogleSheets(data){
   return await response.json();
 }
 
+// ============================================
+// UTILIDADES
+// ============================================
 function fileToBase64(file){
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -511,6 +712,7 @@ function showToast(message){
   setTimeout(() => toast.classList.remove('show'), 3000);
 }
 
+// Cerrar modal al tocar fuera
 document.getElementById('modal').addEventListener('click', function(e){
   if(e.target === this) closeModal();
 });
